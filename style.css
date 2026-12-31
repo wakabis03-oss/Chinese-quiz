@@ -61,9 +61,18 @@ a{color:var(--accent)}
 .quiz-screen .choices{gap:8px;margin-top:6px}
 .quiz-screen .choices button{font-size:17px;padding:11px 10px;line-height:1.35}
 .quiz-screen input[type=text]{padding:11px}
-.quiz-actions{display:flex;gap:10px;margin-top:14px}
-.quiz-actions button{flex:1;font-size:16px;padding:13px 8px}
+.quiz-actions{display:flex;width:100%;justify-content:center;gap:10px;margin-top:14px}
+.quiz-actions button{flex:1 1 0;min-width:0;text-align:center;font-size:16px;padding:13px 8px}
 .quiz-actions .primary{background:var(--pink)}
 .result .zh{display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap}
-.tone-toggle{font-size:11px;padding:4px 10px;background:#fff;color:var(--muted);border:1px solid var(--line);vertical-align:middle}
+.tone-toggle{font-size:11px!important;line-height:1.4;padding:4px 10px!important;flex:0 0 auto;background:#fff;color:var(--muted);border:1px solid var(--line);vertical-align:middle}
 .tone-toggle.on{background:var(--pink);color:var(--ink);border-color:var(--accent)}
+
+.quiz-screen.answered .prompt{font-size:20px;margin:4px 0 2px}
+.quiz-screen.answered .prompt-sub{display:none}
+.quiz-screen.answered .choices{gap:6px}
+.quiz-screen.answered .choices button{font-size:15px;padding:7px 10px}
+.quiz-screen.answered .result{margin-top:8px}
+.quiz-screen.answered .result .mark{font-size:16px;margin-bottom:4px}
+.quiz-screen.answered .result .zh{font-size:26px}
+.quiz-screen.answered .result .py{margin:2px 0}

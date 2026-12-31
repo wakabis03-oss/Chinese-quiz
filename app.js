@@ -27,6 +27,38 @@ function esc(s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function
 function shuffle(a) { a = a.slice(); for (var i = a.length - 1; i > 0; i--) {
   var j = Math.floor(Math.random() * (i + 1)); var t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
 var app = document.getElementById("app");
+/* 重要レイアウトはapp.js側でも保証する（style.cssが古い/キャッシュでも崩れないように） */
+(function () {
+  var css = [
+    ".quiz-screen{padding-bottom:24px}",
+    ".quiz-screen .card{padding:14px 16px}",
+    ".quiz-screen .prompt{font-size:23px;margin:8px 0 4px}",
+    ".quiz-screen .prompt-sub{margin-bottom:10px}",
+    ".quiz-screen .choices{gap:8px;margin-top:6px}",
+    ".quiz-screen .choices button{font-size:17px;padding:11px 10px;line-height:1.35}",
+    ".quiz-screen input[type=text]{padding:11px;margin-bottom:0}",
+    ".quiz-actions{display:flex;width:100%;justify-content:center;gap:10px;margin-top:14px}",
+    ".quiz-actions button{flex:1 1 0;min-width:0;text-align:center;font-size:16px;padding:13px 8px}",
+    ".quiz-actions .primary{background:var(--pink,#f7c8d8)}",
+    ".result .zh{display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap}",
+    ".tone-toggle{font-size:11px!important;line-height:1.4;padding:4px 10px!important;background:#fff;color:var(--muted,#a07d8c);border:1px solid var(--line,#f3dbe4);vertical-align:middle;flex:0 0 auto}",
+    ".tone-toggle.on{background:var(--pink,#f7c8d8);color:var(--ink,#5b4350);border-color:var(--accent,#e58cae)}",
+    ".quiz-screen.answered .prompt{font-size:20px;margin:4px 0 2px}",
+    ".quiz-screen.answered .prompt-sub{display:none}",
+    ".quiz-screen.answered .choices{gap:6px}",
+    ".quiz-screen.answered .choices button{font-size:15px;padding:7px 10px}",
+    ".quiz-screen.answered .result{margin-top:8px}",
+    ".quiz-screen.answered .result .mark{font-size:16px;margin-bottom:4px}",
+    ".quiz-screen.answered .result .zh{font-size:26px}",
+    ".quiz-screen.answered .result .py{margin:2px 0}",
+    ".review-list{height:calc(100dvh - 235px);min-height:320px;overflow-y:auto}"
+  ].join("\n");
+  var el = document.createElement("style");
+  el.id = "quiz-critical-style";
+  el.textContent = css;
+  document.head.appendChild(el);
+})();
+
 
 /* ---------- 出題ロジック ---------- */
 function quizItems() { return state.items.filter(function (i) { return i.category !== "lesson"; }); }
@@ -115,7 +147,7 @@ function renderHome() {
       "<div class='zh'>" + esc(s.chinese) + "</div><div class='py'>" + esc(s.pinyin) + "</div>" +
       "<div class='ja'>" + esc(s.japanese) + "</div></div>" : "") +
     "<div class='card'><div class='stats'>" +
-      "<div><b>" + q.length + "</b>登録</div><div><b>" + attempts + "</b>回答</div>" +
+      "<div><b>" + q.length + "</b>登録数</div>" +
       "<div><b>" + acc + "%</b>正解率</div><div><b>" + tone + "</b>声調あやふや</div></div></div>" +
     "<button class='btn-main' id='start-due'>クイズ開始（10問）</button>" +
     "<div class='btn-row'><button id='start-mistakes'>間違い復習</button><button id='start-tone'>声調テスト</button></div>" +
@@ -182,6 +214,7 @@ function renderQuestion() {
   var answered = false;
   function answer(ok, chosenBtn) {
     if (answered) return; answered = true;
+    app.classList.add("answered");
     var inp = document.getElementById("answer");
     if (inp) {
       inp.style.display = "none";
