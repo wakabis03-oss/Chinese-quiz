@@ -60,6 +60,48 @@ var app = document.getElementById("app");
 })();
 
 
+
+/* ホーム画面のことわざ（日替わり） */
+var PROVERBS = [
+  ["活到老，学到老", "huó dào lǎo, xué dào lǎo", "生きている限り、学び続ける"],
+  ["千里之行，始于足下", "qiān lǐ zhī xíng, shǐ yú zú xià", "千里の道も一歩から"],
+  ["有志者事竟成", "yǒu zhì zhě shì jìng chéng", "意志あるところに道は開ける"],
+  ["熟能生巧", "shú néng shēng qiǎo", "習熟すれば巧みになる"],
+  ["一分耕耘，一分收获", "yì fēn gēngyún, yì fēn shōuhuò", "努力した分だけ実りがある"],
+  ["积少成多", "jī shǎo chéng duō", "塵も積もれば山となる"],
+  ["水滴石穿", "shuǐ dī shí chuān", "水滴も石を穿つ"],
+  ["只要功夫深，铁杵磨成针", "zhǐyào gōngfu shēn, tiě chǔ mó chéng zhēn", "努力を重ねれば鉄の棒も針になる"],
+  ["失败是成功之母", "shībài shì chénggōng zhī mǔ", "失敗は成功のもと"],
+  ["百折不挠", "bǎi zhé bù náo", "何度挫けても屈しない"],
+  ["自强不息", "zì qiáng bù xī", "自ら努めてやまない"],
+  ["学而时习之，不亦说乎", "xué ér shí xí zhī, bú yì yuè hū", "学んで時に習う、喜ばしいことではないか"],
+  ["温故而知新", "wēn gù ér zhī xīn", "故きを温ねて新しきを知る"],
+  ["三人行，必有我师", "sān rén xíng, bì yǒu wǒ shī", "三人行けば必ず我が師あり"],
+  ["知之为知之，不知为不知", "zhī zhī wéi zhī zhī, bù zhī wéi bù zhī", "知っていることは知っている、知らないことは知らないとする"],
+  ["言必信，行必果", "yán bì xìn, xíng bì guǒ", "言ったことは必ず守り、行いは必ず果たす"],
+  ["一言既出，驷马难追", "yì yán jì chū, sì mǎ nán zhuī", "一度口にした言葉は取り返せない"],
+  ["光阴似箭", "guāngyīn sì jiàn", "光陰矢のごとし"],
+  ["一日之计在于晨", "yí rì zhī jì zài yú chén", "一日の計は朝にあり"],
+  ["早起的鸟儿有虫吃", "zǎo qǐ de niǎor yǒu chóng chī", "早起きの鳥は虫を捕れる"],
+  ["笑一笑，十年少", "xiào yí xiào, shí nián shào", "笑えば十年若返る"],
+  ["心想事成", "xīn xiǎng shì chéng", "願いが叶いますように"],
+  ["万事如意", "wàn shì rú yì", "万事思いのままに"],
+  ["一帆风顺", "yì fān fēng shùn", "順風満帆"],
+  ["马到成功", "mǎ dào chénggōng", "たちまち成功する"],
+  ["步步高升", "bù bù gāo shēng", "一歩一歩高く昇る"],
+  ["年年有余", "nián nián yǒu yú", "毎年ゆとりがありますように"],
+  ["花好月圆", "huā hǎo yuè yuán", "花は美しく月は円い、円満なこと"],
+  ["山清水秀", "shān qīng shuǐ xiù", "山は清らか水は美しい"],
+  ["风调雨顺", "fēng tiáo yǔ shùn", "風も雨も順調で豊作である"],
+  ["读万卷书，行万里路", "dú wàn juàn shū, xíng wàn lǐ lù", "万巻の書を読み、万里の道を行く"]
+];
+function dailyProverb() {
+  var d = new Date();
+  var days = Math.floor(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / 86400000);
+  var p = PROVERBS[((days % PROVERBS.length) + PROVERBS.length) % PROVERBS.length];
+  return { chinese: p[0], pinyin: p[1], japanese: p[2], kind: "ことわざ" };
+}
+
 /* ---------- 出題ロジック ---------- */
 function quizItems() { return state.items.filter(function (i) { return i.category !== "lesson"; }); }
 function selectQuestions(mode) {
@@ -139,16 +181,19 @@ function renderHome() {
   var attempts = q.reduce(function (s, i) { return s + i.correctCount + i.wrongCount; }, 0);
   var correct = q.reduce(function (s, i) { return s + i.correctCount; }, 0);
   var acc = attempts ? Math.round(correct / attempts * 100) : 0;
+  var answeredItems = q.filter(function (i) { return i.correctCount + i.wrongCount > 0; }).length;
+  var answeredPct = q.length ? Math.round(answeredItems / q.length * 100) : 0;
   var tone = q.filter(function (i) { return i.toneUnclear; }).length;
-  var s = seed.todaySentence;
+  var s = dailyProverb();
   app.innerHTML =
     "<h1>中国語クイズ</h1>" +
     (s ? "<div class='card sentence'><div class='tag'>" + esc(s.kind || "今日の一文") + "</div>" +
       "<div class='zh'>" + esc(s.chinese) + "</div><div class='py'>" + esc(s.pinyin) + "</div>" +
       "<div class='ja'>" + esc(s.japanese) + "</div></div>" : "") +
     "<div class='card'><div class='stats'>" +
+      "<div><b>" + answeredItems + "</b>回答数</div>" +
       "<div><b>" + q.length + "</b>登録数</div>" +
-      "<div><b>" + acc + "%</b>正解率</div><div><b>" + tone + "</b>声調あやふや</div></div></div>" +
+      "<div><b>" + acc + "%</b>正解率</div></div></div>" +
     "<button class='btn-main' id='start-due'>クイズ開始（10問）</button>" +
     "<div class='btn-row'><button id='start-mistakes'>間違い復習</button><button id='start-tone'>声調テスト</button></div>" +
     "<div class='btn-row'><button id='go-list'>単語一覧</button><button id='go-lesson'>レッスン用フレーズ（" + lesson + "）</button></div>" +
